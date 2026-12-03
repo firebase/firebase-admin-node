@@ -105,6 +105,7 @@ export const AuthErrorCode = {
   SESSION_COOKIE_EXPIRED: 'session-cookie-expired',
   SESSION_COOKIE_REVOKED: 'session-cookie-revoked',
   TENANT_NOT_FOUND: 'tenant-not-found',
+  TOO_MANY_REQUESTS: 'too-many-requests',
   UID_ALREADY_EXISTS: 'uid-already-exists',
   UNAUTHORIZED_DOMAIN: 'unauthorized-continue-uri',
   UNSUPPORTED_FIRST_FACTOR: 'unsupported-first-factor',
@@ -464,6 +465,10 @@ export const authClientErrorCode: { readonly [K in keyof typeof AuthErrorCode]: 
     code: AuthErrorCode.TENANT_NOT_FOUND,
     message: 'There is no tenant corresponding to the provided identifier.',
   },
+  TOO_MANY_REQUESTS: {
+    code: AuthErrorCode.TOO_MANY_REQUESTS,
+    message: 'The request was rate limited due to too many attempts. Try again later.',
+  },
   UID_ALREADY_EXISTS: {
     code: AuthErrorCode.UID_ALREADY_EXISTS,
     message: 'The user with the provided uid already exists.',
@@ -628,6 +633,8 @@ const AUTH_SERVER_TO_CLIENT_CODE: Record<string, keyof typeof AuthErrorCode> = {
   TENANT_ID_MISMATCH: 'MISMATCHING_TENANT_ID',
   // Token expired error.
   TOKEN_EXPIRED: 'ID_TOKEN_EXPIRED',
+  // Request was rate limited due to too many attempts.
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'TOO_MANY_REQUESTS',
   // Continue URL provided in ActionCodeSettings has a domain that is not whitelisted.
   UNAUTHORIZED_DOMAIN: 'UNAUTHORIZED_DOMAIN',
   // A multi-factor user requires a supported first factor.

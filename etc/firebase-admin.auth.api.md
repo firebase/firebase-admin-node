@@ -140,6 +140,7 @@ export const AuthErrorCode: {
     readonly SESSION_COOKIE_EXPIRED: "session-cookie-expired";
     readonly SESSION_COOKIE_REVOKED: "session-cookie-revoked";
     readonly TENANT_NOT_FOUND: "tenant-not-found";
+    readonly TOO_MANY_REQUESTS: "too-many-requests";
     readonly UID_ALREADY_EXISTS: "uid-already-exists";
     readonly UNAUTHORIZED_DOMAIN: "unauthorized-continue-uri";
     readonly UNSUPPORTED_FIRST_FACTOR: "unsupported-first-factor";
