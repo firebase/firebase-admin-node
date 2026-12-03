@@ -881,8 +881,7 @@ export interface ServerConfig {
  * Remote Config web client SDKs.
  *
  * @deprecated Remote Config server-side rendering (SSR) hydration of the
- * client SDK is no longer supported. This type will be removed in the
- * next major release.
+ * client SDK is no longer supported.
  */
 export interface FetchResponseData {
   /**

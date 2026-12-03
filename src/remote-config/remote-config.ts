@@ -708,8 +708,7 @@ const HTTP_OK = 200;
  * Represents a fetch response that can be used to interact with RC's client SDK.
  *
  * @deprecated Remote Config server-side rendering (SSR) hydration of the
- * client SDK is no longer supported. This class will be removed in the
- * next major release.
+ * client SDK is no longer supported.
  */
 export class RemoteConfigFetchResponse {
   private response: FetchResponseData;
@@ -720,8 +719,7 @@ export class RemoteConfigFetchResponse {
    * @param requestEtag - A request eTag with which to compare the current response.
    *
    * @deprecated Remote Config server-side rendering (SSR) hydration of the
-   * client SDK is no longer supported. This class will be removed in the
-   * next major release.
+   * client SDK is no longer supported.
    */
   constructor(app: App, serverConfig: ServerConfig, requestEtag?: string) {
     const config: { [key: string]: string } = {};
@@ -750,8 +748,7 @@ export class RemoteConfigFetchResponse {
    * consumed by the RC client SDK.
    *
    * @deprecated Remote Config server-side rendering (SSR) hydration of the
-   * client SDK is no longer supported. This method will be removed in the
-   * next major release.
+   * client SDK is no longer supported.
    */
   public toJSON(): FetchResponseData {
     return this.response;
