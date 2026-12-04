@@ -118,3 +118,5 @@ jq -n \
 gcloud storage cp --if-generation-match=0 \
   "${MANIFEST_PATH}" \
   "${MANIFEST_BUCKET}/manifest-${RUN_ID}-${RUN_ATTEMPT}.json"
+
+echo "Release manifest uploaded for ${PACKAGE_NAME}@${UNPREFIXED_VERSION}. npm publication will complete asynchronously."
