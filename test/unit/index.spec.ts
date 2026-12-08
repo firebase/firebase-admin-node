@@ -117,5 +117,13 @@ import './data-connect/validate-admin-args.spec';
 import './phone-number-verification/index.spec';
 import './phone-number-verification/phone-number-verification-api-client-internal.spec';
 import './phone-number-verification/phone-number-verification.spec';
-import './phone-number-verification/token-verifier.spec'
+import './phone-number-verification/token-verifier.spec';
+
+// SQL
+import './sql/error.spec';
+import './sql/error-mapper.spec';
+import './sql/headers.spec';
+import './sql/service-config.spec';
+import './sql/firebase-sql.spec';
+import './sql/builders-and-transport.spec';
 
