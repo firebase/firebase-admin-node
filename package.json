@@ -112,6 +112,9 @@
       "security-rules": [
         "lib/security-rules"
       ],
+      "sql": [
+        "lib/sql"
+      ],
       "storage": [
         "lib/storage"
       ]
@@ -198,6 +201,11 @@
       "types": "./lib/security-rules/index.d.ts",
       "require": "./lib/security-rules/index.js",
       "import": "./lib/esm/security-rules/index.js"
+    },
+    "./sql": {
+      "types": "./lib/sql/index.d.ts",
+      "require": "./lib/sql/index.js",
+      "import": "./lib/esm/sql/index.js"
     },
     "./storage": {
       "types": "./lib/storage/index.d.ts",

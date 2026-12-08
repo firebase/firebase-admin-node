@@ -59,6 +59,10 @@
     "typings": "./lib/security-rules/index.d.ts",
     "dist": "./lib/security-rules/index.js"
   },
+  "firebase-admin/sql": {
+    "typings": "./lib/sql/index.d.ts",
+    "dist": "./lib/sql/index.js"
+  },
   "firebase-admin/storage": {
     "typings": "./lib/storage/index.d.ts",
     "dist": "./lib/storage/index.js"
