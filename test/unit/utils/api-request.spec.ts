@@ -1273,6 +1273,83 @@ describe('HttpClient', () => {
       expect(resp.status).to.equal(200);
     });
   });
+
+  it('should populate statusText on 2xx and error responses', async () => {
+    const scope1 = nock('https://' + mockHost)
+      .get(mockPath)
+      .reply(201, { ok: true }, { 'content-type': 'application/json' });
+    const scope2 = nock('https://' + mockHost)
+      .get(mockPath)
+      .reply(404, { error: 'missing' }, { 'content-type': 'application/json' });
+    mockedRequests.push(scope1, scope2);
+
+    const client = new HttpClient(null);
+    const resp = await client.send({ method: 'GET', url: mockUrl });
+    expect(resp.status).to.equal(201);
+    expect(resp.statusText).to.equal('Created');
+
+    try {
+      await client.send({ method: 'GET', url: mockUrl });
+      expect.fail('Expected RequestResponseError');
+    } catch (err) {
+      expect(err).to.be.instanceOf(RequestResponseError);
+      expect((err as RequestResponseError).response.status).to.equal(404);
+      expect((err as RequestResponseError).response.statusText).to.equal('Not Found');
+    }
+  });
+
+  it('should reject immediately with AbortError if signal is already aborted', async () => {
+    const controller = new AbortController();
+    controller.abort('cancelled upfront');
+    const client = new HttpClient(testRetryConfig());
+
+    try {
+      await client.send({ method: 'GET', url: mockUrl, signal: controller.signal });
+      expect.fail('Expected AbortError');
+    } catch (err: any) {
+      expect(err).to.be.instanceOf(Error);
+      expect(err.name).to.equal('AbortError');
+      expect(err.message).to.equal('cancelled upfront');
+    }
+  });
+
+  it('should abort an in-flight request when signal fires and not retry', async () => {
+    const scope = nock('https://' + mockHost)
+      .get(mockPath)
+      .delay(2000)
+      .reply(200, { ok: true });
+    mockedRequests.push(scope);
+
+    const controller = new AbortController();
+    const client = new HttpClient(testRetryConfig());
+    const promise = client.send({ method: 'GET', url: mockUrl, signal: controller.signal });
+    setTimeout(() => controller.abort(), 20);
+
+    try {
+      await promise;
+      expect.fail('Expected AbortError');
+    } catch (err: any) {
+      expect(err).to.be.instanceOf(Error);
+      expect(err.name).to.equal('AbortError');
+    }
+  });
+
+  it('should reject with TimeoutError when AbortSignal.timeout() fires', async () => {
+    const scope = nock('https://' + mockHost)
+      .get(mockPath)
+      .delay(2000)
+      .reply(200, { ok: true });
+    mockedRequests.push(scope);
+
+    const client = new HttpClient(null);
+    try {
+      await client.send({ method: 'GET', url: mockUrl, signal: AbortSignal.timeout(20) });
+      expect.fail('Expected TimeoutError');
+    } catch (err: any) {
+      expect(err).to.be.instanceOf(Error);
+      expect(err.name).to.equal('TimeoutError');
+    }
+  });
 });
 
 describe('Http2Client', () => {
@@ -2833,6 +2910,42 @@ describe('AuthorizedHttpClient', () => {
       expect(resp.status).to.equal(200);
       expect(request).to.deep.equal(requestCopy);
     });
+  });
+
+  it('should not retry when constructed with retry set to null', async () => {
+    const scope = nock('https://' + mockHost, requestHeaders)
+      .post(mockPath)
+      .reply(503, { error: 'unavailable' }, { 'content-type': 'application/json' });
+    mockedRequests.push(scope);
+
+    const client = new AuthorizedHttpClient(mockApp, null);
+    try {
+      await client.send({ method: 'POST', url: mockUrl });
+      expect.fail('Expected RequestResponseError');
+    } catch (err) {
+      expect(err).to.be.instanceOf(RequestResponseError);
+      expect((err as RequestResponseError).response.status).to.equal(503);
+    }
+  });
+
+  it('should not duplicate lowercase x-goog-api-client header', async () => {
+    const stub = sinon.stub(HttpClient.prototype, 'send').resolves({ status: 200 } as RequestResponse);
+    try {
+      const client = new AuthorizedHttpClient(mockApp, null);
+      await client.send({
+        method: 'GET',
+        url: mockUrl,
+        headers: {
+          'x-goog-api-client': 'custom-client/1.0',
+        },
+      });
+
+      const sentConfig = stub.firstCall.args[0] as HttpRequestConfig;
+      expect(sentConfig.headers).to.have.property('x-goog-api-client', 'custom-client/1.0');
+      expect(sentConfig.headers).to.not.have.property('X-Goog-Api-Client');
+    } finally {
+      stub.restore();
+    }
   });
 });
 

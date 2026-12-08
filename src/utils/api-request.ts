@@ -47,6 +47,8 @@ export interface BaseRequestConfig {
   data?: string | object | Buffer | null;
   /** Connect and read timeout (in milliseconds) for the outgoing request. */
   timeout?: number;
+  /** Optional AbortSignal to cancel the outgoing request. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -70,6 +72,7 @@ type RequestConfig = HttpRequestConfig | Http2RequestConfig;
  */
 export interface RequestResponse {
   readonly status: number;
+  readonly statusText?: string;
   readonly headers: any;
   /** Response data as a raw string. */
   readonly text?: string;
@@ -88,6 +91,7 @@ export interface RequestResponse {
 
 interface BaseLowLevelResponse {
   status: number;
+  statusText?: string;
   data?: string;
   multipart?: Buffer[];
 }
@@ -129,6 +133,7 @@ type LowLevelError = LowLevelHttpError | LowLevelHttp2Error;
 class DefaultRequestResponse implements RequestResponse {
 
   public readonly status: number;
+  public readonly statusText?: string;
   public readonly headers: any;
   public readonly text?: string;
   public readonly config?: RequestConfig;
@@ -141,6 +146,7 @@ class DefaultRequestResponse implements RequestResponse {
    */
   constructor(resp: LowLevelResponse) {
     this.status = resp.status;
+    this.statusText = resp.statusText;
     this.headers = resp.headers;
     this.text = resp.data;
     this.config = resp.config;
@@ -179,12 +185,14 @@ class DefaultRequestResponse implements RequestResponse {
 class MultipartRequestResponse implements RequestResponse {
 
   public readonly status: number;
+  public readonly statusText?: string;
   public readonly headers: any;
   public readonly multipart?: Buffer[];
   public readonly config?: any;
 
   constructor(resp: LowLevelResponse) {
     this.status = resp.status;
+    this.statusText = resp.statusText;
     this.headers = resp.headers;
     this.multipart = resp.multipart;
     this.config = resp.config;
@@ -312,10 +320,21 @@ export class RequestClient {
     return new DefaultRequestResponse(resp);
   }
 
-  protected waitForRetry(delayMillis: number): Promise<void> {
+  protected waitForRetry(delayMillis: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) {
+      return Promise.reject(toAbortError(signal));
+    }
     if (delayMillis > 0) {
-      return new Promise((resolve) => {
-        setTimeout(resolve, delayMillis);
+      return new Promise((resolve, reject) => {
+        const onAbort = (): void => {
+          clearTimeout(timer);
+          reject(toAbortError(signal!));
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener('abort', onAbort);
+          resolve();
+        }, delayMillis);
+        signal?.addEventListener('abort', onAbort, { once: true });
       });
     }
     return Promise.resolve();
@@ -439,9 +458,15 @@ export class HttpClient extends RequestClient {
         return this.createRequestResponse(resp);
       })
       .catch((err: LowLevelError) => {
+        if (isAbortError(err)) {
+          throw err;
+        }
         const [delayMillis, canRetry] = this.getRetryDelayMillis(retryAttempts, err);
         if (canRetry && this.retry && delayMillis <= this.retry.maxDelayInMillis) {
-          return this.waitForRetry(delayMillis).then(() => {
+          return this.waitForRetry(delayMillis, config.signal).then(() => {
+            if (config.signal?.aborted) {
+              throw toAbortError(config.signal);
+            }
             return this.sendWithRetry(config, retryAttempts + 1);
           });
         }
@@ -736,6 +761,8 @@ class AsyncRequestCall {
  */
 class AsyncHttpCall extends AsyncRequestCall {
   private readonly httpConfigImpl: HttpRequestConfigImpl;
+  private aborted = false;
+  private abortCleanup?: () => void;
 
   /**
    * Sends an HTTP request based on the provided configuration.
@@ -755,8 +782,14 @@ class AsyncHttpCall extends AsyncRequestCall {
       }
       this.entity = this.httpConfigImpl.buildEntity(this.options.headers as http.OutgoingHttpHeaders);
       this.promise = new Promise((resolve, reject) => {
-        this.resolve = resolve;
-        this.reject = reject;
+        this.resolve = (value) => {
+          this.cleanupAbort();
+          resolve(value);
+        };
+        this.reject = (error) => {
+          this.cleanupAbort();
+          reject(error);
+        };
         this.execute();
       });
     } catch (err) {
@@ -764,15 +797,41 @@ class AsyncHttpCall extends AsyncRequestCall {
     }
   }
 
+  private cleanupAbort(): void {
+    if (this.abortCleanup) {
+      this.abortCleanup();
+      this.abortCleanup = undefined;
+    }
+  }
+
   private execute(): void {
+    const signal = this.httpConfigImpl.signal;
+    if (signal?.aborted) {
+      this.aborted = true;
+      this.reject(toAbortError(signal));
+      return;
+    }
+
     const transport: any = this.options.protocol === 'https:' ? https : http;
     const req: http.ClientRequest = transport.request(this.options, (res: http.IncomingMessage) => {
       this.handleResponse(res, req);
     });
 
+    if (signal) {
+      const onAbort = (): void => {
+        this.aborted = true;
+        req.destroy();
+        this.reject(toAbortError(signal));
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+      this.abortCleanup = () => {
+        signal.removeEventListener('abort', onAbort);
+      };
+    }
+
     // Handle errors
     req.on('error', (err) => {
-      if (req.aborted) {
+      if (req.aborted || this.aborted) {
         return;
       }
       this.enhanceAndReject(err, null, req);
@@ -793,7 +852,7 @@ class AsyncHttpCall extends AsyncRequestCall {
   }
 
   private handleResponse(res: http.IncomingMessage, req: http.ClientRequest): void {
-    if (req.aborted) {
+    if (req.aborted || this.aborted) {
       return;
     }
 
@@ -806,6 +865,7 @@ class AsyncHttpCall extends AsyncRequestCall {
 
     const response: LowLevelResponse = {
       status: res.statusCode,
+      statusText: res.statusMessage ?? http.STATUS_CODES[res.statusCode] ?? '',
       headers: res.headers,
       request: req,
       data: undefined,
@@ -974,6 +1034,10 @@ class BaseRequestConfigImpl implements BaseRequestConfig {
     return this.config.timeout;
   }
 
+  get signal(): AbortSignal | undefined {
+    return this.config.signal;
+  }
+
   public buildEntity(headers: http.OutgoingHttpHeaders): Buffer | undefined {
     let data: Buffer | undefined;
     if (!this.hasEntity() || !this.isEntityEnclosingRequest()) {
@@ -1094,10 +1158,39 @@ class Http2RequestConfigImpl extends BaseRequestConfigImpl implements Http2Reque
   }
 }
 
+function hasHeaderCaseInsensitive(headers: { [key: string]: string }, targetLower: string): boolean {
+  return Object.keys(headers).some((key) => key.toLowerCase() === targetLower);
+}
+
+function toAbortError(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  if (reason instanceof Error && (reason.name === 'AbortError' || reason.name === 'TimeoutError')) {
+    return reason;
+  }
+  const message = reason instanceof Error
+    ? reason.message
+    : typeof reason === 'string'
+      ? reason
+      : 'This operation was aborted';
+  const error = new Error(message);
+  error.name = 'AbortError';
+  (error as BaseLowLevelError).code = 'ABORT_ERR';
+  return error;
+}
+
+function isAbortError(err: unknown): boolean {
+  if (!(err instanceof Error)) {
+    return false;
+  }
+  return err.name === 'AbortError'
+    || err.name === 'TimeoutError'
+    || (err as BaseLowLevelError).code === 'ABORT_ERR';
+}
+
 export class AuthorizedHttpClient extends HttpClient {
 
-  constructor(private readonly app: FirebaseApp) {
-    super();
+  constructor(private readonly app: FirebaseApp, retry?: RetryConfig | null) {
+    super(retry);
   }
 
   public send(request: HttpRequestConfig): Promise<RequestResponse> {
@@ -1112,7 +1205,8 @@ export class AuthorizedHttpClient extends HttpClient {
         quotaProjectId = this.app.options.credential.getQuotaProjectId();
       }
       quotaProjectId = process.env.GOOGLE_CLOUD_QUOTA_PROJECT || quotaProjectId;
-      if (!requestCopy.headers['x-goog-user-project'] && validator.isNonEmptyString(quotaProjectId)) {
+      if (!hasHeaderCaseInsensitive(requestCopy.headers, 'x-goog-user-project')
+        && validator.isNonEmptyString(quotaProjectId)) {
         requestCopy.headers['x-goog-user-project'] = quotaProjectId;
       }
 
@@ -1120,7 +1214,7 @@ export class AuthorizedHttpClient extends HttpClient {
         requestCopy.httpAgent = this.app.options.httpAgent;
       }
 
-      if (!requestCopy.headers['X-Goog-Api-Client']) {
+      if (!hasHeaderCaseInsensitive(requestCopy.headers, 'x-goog-api-client')) {
         requestCopy.headers['X-Goog-Api-Client'] = getMetricsHeader();
       }
 
