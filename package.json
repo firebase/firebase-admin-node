@@ -209,6 +209,7 @@
     "@fastify/busboy": "^3.0.0",
     "@firebase/database-compat": "^2.1.4",
     "@firebase/database-types": "^1.0.20",
+    "@supabase/postgrest-js": "2.118.0",
     "fast-deep-equal": "^3.1.1",
     "google-auth-library": "^11.1.0",
     "jsonwebtoken": "^9.0.0",
