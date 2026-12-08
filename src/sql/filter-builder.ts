@@ -18,7 +18,7 @@
 import type { TransformBuilder } from './transform-builder';
 
 /**
- * PostgREST filter operators accepted by {@link FilterBuilder.filter} and {@link FilterBuilder.not}.
+ * PostgREST filter operators accepted by {@link FilterBuilder.filter} and `FilterBuilder.not`.
  *
  * @public
  */

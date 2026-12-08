@@ -136,13 +136,13 @@ export class SqlService {
 }
 
 /**
- * Firebase SQL Admin client bound to an {@link App} and {@link ServiceConfig}.
+ * Firebase SQL Admin client bound to an `App` and {@link ServiceConfig}.
  *
  * @public
  */
 export class FirebaseSql {
   /**
-   * The Admin {@link App} this client is bound to.
+   * The Admin `App` this client is bound to.
    */
   public readonly app: App;
 
@@ -196,7 +196,7 @@ export class FirebaseSql {
    * @remarks
    * Resolves the project ID lazily via the Admin app options, credentials, environment, or GCP
    * metadata service, and caches the resolved project ID on success. Remains callable after
-   * {@link terminate} while the bound {@link App} has not been deleted.
+   * {@link terminate} while the bound `App` has not been deleted.
    *
    * @returns A Promise that resolves to the PostgREST base URL string.
    * @throws {@link FirebaseSqlError} (`'invalid-argument'`, category `'sql-client'`) if the project
@@ -465,10 +465,10 @@ export class FirebaseSql {
 
 /**
  * Returns the {@link FirebaseSql} client instance for the given service configuration and
- * optional Admin {@link App} (defaults to the default app).
+ * optional Admin `App` (defaults to the default app).
  *
  * @param serviceConfig - Service connection configuration (`serviceId`, `location`, optional `schemaName`).
- * @param app - Optional Admin {@link App}; defaults to `getApp()` when omitted.
+ * @param app - Optional Admin `App`; defaults to `getApp()` when omitted.
  * @returns The cached or newly created {@link FirebaseSql} client instance.
  * @throws {@link FirebaseSqlError} (`'invalid-argument'`) if `serviceConfig` or `app` is invalid.
  *
@@ -492,7 +492,7 @@ export function getSql(serviceConfig: ServiceConfig, app?: App): FirebaseSql {
 
 /**
  * Terminates a {@link FirebaseSql} client, aborts any in-flight HTTP requests, and removes
- * the instance from its {@link App} cache so a subsequent {@link getSql} call creates a fresh
+ * the instance from its `App` cache so a subsequent {@link getSql} call creates a fresh
  * mutable instance.
  *
  * @param sql - The {@link FirebaseSql} client instance to terminate.

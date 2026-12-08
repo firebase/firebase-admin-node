@@ -25,7 +25,7 @@ import { FirebaseError, HttpResponse } from '../utils/error';
  * `category === 'sql-postgrest'` preserve raw PostgreSQL SQLSTATE codes (such as `'23505'`)
  * and PostgREST `PGRST*` codes (such as `'PGRST116'`). Client (`'sql-client'`) and
  * non-PostgREST (`'sql-platform'`) errors emit values from `FirebaseSqlErrorCode`
- * (see runtime constants in {@link Code}).
+ * (see runtime constants in {@link (Code:variable) | Code}).
  *
  * @public
  */
@@ -88,7 +88,8 @@ export type FirebaseSqlErrorCategory =
   | 'sql-client';
 
 /**
- * Frozen map of {@link FirebaseSqlErrorCategory} constants for discriminating error origin tiers.
+ * Frozen map of {@link (FirebaseSqlErrorCategory:type) | FirebaseSqlErrorCategory} constants for
+ * discriminating error origin tiers.
  *
  * @public
  */

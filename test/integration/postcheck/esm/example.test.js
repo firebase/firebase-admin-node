@@ -28,6 +28,7 @@ import { getMessaging, Messaging } from 'firebase-admin/messaging';
 import { getProjectManagement, ProjectManagement } from 'firebase-admin/project-management';
 import { getRemoteConfig, RemoteConfig } from 'firebase-admin/remote-config';
 import { getSecurityRules, SecurityRules } from 'firebase-admin/security-rules';
+import { getSql, FirebaseSql, terminate, Code } from 'firebase-admin/sql';
 import { getStorage, Storage } from 'firebase-admin/storage';
 
 describe('ESM entry points', () => {
@@ -124,5 +125,12 @@ describe('ESM entry points', () => {
   it('Should return a RemoteConfig client', () => {
     const client = getRemoteConfig(app);
     expect(client).to.be.instanceOf(RemoteConfig);
+  });
+
+  it('Should return a FirebaseSql client', async () => {
+    const client = getSql({ serviceId: 'test-service', location: 'us-central1' }, app);
+    expect(client).to.be.instanceOf(FirebaseSql);
+    expect(Code.TERMINATED).to.equal('terminated');
+    await terminate(client);
   });
 });
