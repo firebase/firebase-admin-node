@@ -154,6 +154,27 @@ describe('FirebaseAuthError', () => {
           'Missing password requirements: [Password must contain at least 6 characters]');
       });
 
+      it('should map rate limit server errors to the public too-many-requests code', () => {
+        const error = FirebaseAuthError.fromServerError('TOO_MANY_ATTEMPTS_TRY_LATER');
+        expect(error.code).to.be.equal('auth/too-many-requests');
+        expect(error.message).to.be.equal(
+          'The request was rate limited due to too many attempts. Try again later.');
+      });
+
+      it('should keep the detailed message from a rate limit server error', () => {
+        const error = FirebaseAuthError.fromServerError(
+          'TOO_MANY_ATTEMPTS_TRY_LATER : Too many requests for this email address.');
+        expect(error.code).to.be.equal('auth/too-many-requests');
+        expect(error.message).to.be.equal('Too many requests for this email address.');
+      });
+
+      it('should map reset password limit server errors to the public too-many-requests code', () => {
+        const error = FirebaseAuthError.fromServerError('RESET_PASSWORD_EXCEED_LIMIT');
+        expect(error.code).to.be.equal('auth/too-many-requests');
+        expect(error.message).to.be.equal(
+          'The request was rate limited due to too many attempts. Try again later.');
+      });
+
       it('should initialize an error from an unexpected server code', () => {
         const error = FirebaseAuthError.fromServerError('UNEXPECTED_ERROR');
         expect(error.code).to.be.equal('auth/internal-error');

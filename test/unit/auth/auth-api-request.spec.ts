@@ -3400,6 +3400,28 @@ AUTH_REQUEST_HANDLER_TESTS.forEach((handler) => {
             expect(stub).to.have.been.calledOnce.and.calledWith(callParams(path, method, requestData));
           });
       });
+
+      it('should be rejected with auth/too-many-requests when the backend rate limits the request', () => {
+        const expectedServerError = utils.errorFrom({
+          error: {
+            message: 'TOO_MANY_ATTEMPTS_TRY_LATER',
+          },
+        }, 400);
+        const stub = sinon.stub(HttpClient.prototype, 'send').rejects(expectedServerError);
+        stubs.push(stub);
+
+        const requestHandler = handler.init(mockApp);
+        return requestHandler.getEmailActionLink('PASSWORD_RESET', email, actionCodeSettings)
+          .then(() => {
+            throw new Error('Unexpected success');
+          }, (error) => {
+            expect(error).to.be.an.instanceOf(FirebaseAuthError);
+            expect(error.code).to.equal('auth/too-many-requests');
+            expect(error.message).to.equal(
+              'The request was rate limited due to too many attempts. Try again later.');
+            expect(error.httpResponse.status).to.equal(400);
+          });
+      });
     });
 
     describe('getOAuthIdpConfig()', () => {
