@@ -625,6 +625,8 @@ const AUTH_SERVER_TO_CLIENT_CODE: Record<string, keyof typeof AuthErrorCode> = {
   PROJECT_NOT_FOUND: 'PROJECT_NOT_FOUND',
   // In multi-tenancy context: project creation quota exceeded.
   QUOTA_EXCEEDED: 'QUOTA_EXCEEDED',
+  // Password reset emails exceeded their limits.
+  RESET_PASSWORD_EXCEED_LIMIT: 'TOO_MANY_REQUESTS',
   // Currently only 5 second factors can be set on the same user.
   SECOND_FACTOR_LIMIT_EXCEEDED: 'SECOND_FACTOR_LIMIT_EXCEEDED',
   // Tenant not found.
