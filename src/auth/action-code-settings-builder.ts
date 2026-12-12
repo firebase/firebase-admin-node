@@ -30,7 +30,8 @@ export interface ActionCodeSettings {
    * <li>When the link is handled in the web action widgets, this is the deep
    *     link in the `continueUrl` query parameter.</li>
    * <li>When the link is handled in the app directly, this is the `continueUrl`
-   *     query parameter in the deep link of the Dynamic Link.</li>
+   *     query parameter in the deep link of the Firebase Hosting link (or legacy
+   *     Dynamic Link).</li>
    * </ul>
    */
   url: string;
@@ -92,20 +93,23 @@ export interface ActionCodeSettings {
    * Defines the dynamic link domain to use for the current link if it is to be
    * opened using Firebase Dynamic Links, as multiple dynamic link domains can be
    * configured per project. This field provides the ability to explicitly choose
-   * configured per project. This fields provides the ability explicitly choose
    * one. If none is provided, the oldest domain is used by default.
    * @deprecated use `linkDomain` instead
    */
   dynamicLinkDomain?: string;
 
   /**
-   * Defines the custom Firebase Hosting domain to use when the link is to be opened
-   * via a specified mobile app,
-   * This is a replacement of Firebase Dynamic Link.
-   * If none is provided, 
-   * a default hosting domain will be used (for example, `example.firebaseapp.com`)
+   * Defines the custom Firebase Hosting domain to use when the link is to be
+   * opened via a specified mobile app. This replaces the deprecated
+   * `dynamicLinkDomain` field. If none is provided, a default Firebase Hosting
+   * domain will be used (for example, `example.firebaseapp.com`).
+   *
+   * Note: This property only takes effect when the project is configured to use
+   * Firebase Hosting links. Existing projects that have not migrated from
+   * Firebase Dynamic Links must first update their project configuration via
+   * {@link ProjectConfigManager.updateProjectConfig} with
+   * `mobileLinksConfig: { domain: 'HOSTING_DOMAIN' }`.
    */
-
   linkDomain?: string;
 }
 
