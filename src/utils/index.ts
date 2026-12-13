@@ -118,7 +118,10 @@ export function findProjectId(app: App): Promise<string | null> {
 
   const credential = app.options.credential;
   if (credential instanceof ApplicationDefaultCredential) {
-    return credential.getProjectId();
+    // google-auth-library rejects when it cannot discover a project ID (for example, when there are
+    // no local credentials and the metadata server is unavailable). Resolve with null in that case,
+    // so that callers can handle it as a missing project ID instead of receiving a raw error.
+    return credential.getProjectId().catch(() => null);
   }
 
   return Promise.resolve(null);
