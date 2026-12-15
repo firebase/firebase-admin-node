@@ -18,6 +18,7 @@
 import * as _ from 'lodash';
 import { expect } from 'chai';
 import * as sinon from 'sinon';
+import { GoogleAuth } from 'google-auth-library';
 
 import * as mocks from '../../resources/mocks';
 import {
@@ -198,6 +199,31 @@ describe('findProjectId()', () => {
   it('should return null when project ID is not set and discoverable', () => {
     const app: FirebaseApp = mocks.mockCredentialApp();
     return findProjectId(app).should.eventually.be.null;
+  });
+
+  describe('with application default credentials', () => {
+    let sandbox: sinon.SinonSandbox;
+
+    beforeEach(() => {
+      sandbox = sinon.createSandbox();
+    });
+
+    afterEach(() => {
+      sandbox.restore();
+    });
+
+    it('should return the project ID discovered by the credential', () => {
+      sandbox.stub(GoogleAuth.prototype, 'getProjectId').resolves('adc-project-id');
+      const app: FirebaseApp = mocks.appWithOptions({});
+      return findProjectId(app).should.eventually.equal('adc-project-id');
+    });
+
+    it('should return null when the credential cannot determine a project ID', () => {
+      sandbox.stub(GoogleAuth.prototype, 'getProjectId')
+        .rejects(new Error('Unable to detect a Project Id in the current environment.'));
+      const app: FirebaseApp = mocks.appWithOptions({});
+      return findProjectId(app).should.eventually.be.null;
+    });
   });
 });
 
