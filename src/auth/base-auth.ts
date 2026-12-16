@@ -777,8 +777,11 @@ export abstract class BaseAuth {
    *     action URL.
    *     The state URL provided must belong to a domain that is whitelisted by the
    *     developer in the console. Otherwise an error is thrown.
-   *     Mobile app redirects are only applicable if the developer configures
-   *     and accepts the Firebase Dynamic Links terms of service.
+   *     For mobile app redirects (`handleCodeInApp: true`), ensure the project
+   *     is configured to use Firebase Hosting links (for existing projects,
+   *     update {@link MobileLinksConfig} via
+   *     {@link ProjectConfigManager.updateProjectConfig} with
+   *     `mobileLinksConfig: { domain: 'HOSTING_DOMAIN' }`).
    *     The Android package name and iOS bundle ID are respected only if they
    *     are configured in the same Firebase Auth project.
    * @returns A promise that resolves with the generated link.
@@ -829,8 +832,11 @@ export abstract class BaseAuth {
    *     action URL.
    *     The state URL provided must belong to a domain that is whitelisted by the
    *     developer in the console. Otherwise an error is thrown.
-   *     Mobile app redirects are only applicable if the developer configures
-   *     and accepts the Firebase Dynamic Links terms of service.
+   *     For mobile app redirects (`handleCodeInApp: true`), ensure the project
+   *     is configured to use Firebase Hosting links (for existing projects,
+   *     update {@link MobileLinksConfig} via
+   *     {@link ProjectConfigManager.updateProjectConfig} with
+   *     `mobileLinksConfig: { domain: 'HOSTING_DOMAIN' }`).
    *     The Android package name and iOS bundle ID are respected only if they
    *     are configured in the same Firebase Auth project.
    * @returns A promise that resolves with the generated link.
@@ -857,8 +863,11 @@ export abstract class BaseAuth {
    *     action URL.
    *     The state URL provided must belong to a domain that is authorized
    *     in the console, or an error will be thrown.
-   *     Mobile app redirects are only applicable if the developer configures
-   *     and accepts the Firebase Dynamic Links terms of service.
+   *     For mobile app redirects (`handleCodeInApp: true`), ensure the project
+   *     is configured to use Firebase Hosting links (for existing projects,
+   *     update {@link MobileLinksConfig} via
+   *     {@link ProjectConfigManager.updateProjectConfig} with
+   *     `mobileLinksConfig: { domain: 'HOSTING_DOMAIN' }`).
    *     The Android package name and iOS bundle ID are respected only if they
    *     are configured in the same Firebase Auth project.
    * @returns A promise that resolves with the generated link.
@@ -869,8 +878,8 @@ export abstract class BaseAuth {
   }
 
   /**
-   * Generates the out of band email action link to verify the user's ownership
-   * of the specified email. The {@link ActionCodeSettings} object provided
+   * Generates the out of band email action link to sign in or sign up the user
+   * with the specified email. The {@link ActionCodeSettings} object provided
    * as an argument to this method defines whether the link is to be handled by a
    * mobile app or browser along with additional state information to be passed in
    * the deep link, etc.
@@ -891,7 +900,7 @@ export abstract class BaseAuth {
    *   linkDomain: 'project-id.firebaseapp.com'
    * };
    * admin.auth()
-   *     .generateEmailVerificationLink('user@example.com', actionCodeSettings)
+   *     .generateSignInWithEmailLink('user@example.com', actionCodeSettings)
    *     .then(function(link) {
    *       // The link was successfully generated.
    *     })
@@ -900,18 +909,19 @@ export abstract class BaseAuth {
    *     });
    * ```
    *
-   * @param email - The email account to verify.
+   * @param email - The email address of the user to sign in.
    * @param actionCodeSettings - The action
-   *     code settings. If specified, the state/continue URL is set as the
-   *     "continueUrl" parameter in the email verification link. The default email
-   *     verification landing page will use this to display a link to go back to
+   *     code settings. The state/continue URL is set as the
+   *     "continueUrl" parameter in the email sign-in link. The default email
+   *     sign-in landing page will use this to display a link to go back to
    *     the app if it is installed.
-   *     If the actionCodeSettings is not specified, no URL is appended to the
-   *     action URL.
-   *     The state URL provided must belong to a domain that is whitelisted by the
-   *     developer in the console. Otherwise an error is thrown.
-   *     Mobile app redirects are only applicable if the developer configures
-   *     and accepts the Firebase Dynamic Links terms of service.
+   *     The state URL provided must belong to a domain that is authorized in
+   *     the console. Otherwise an error is thrown.
+   *     For mobile app redirects (`handleCodeInApp: true`), ensure the project
+   *     is configured to use Firebase Hosting links (for existing projects,
+   *     update {@link MobileLinksConfig} via
+   *     {@link ProjectConfigManager.updateProjectConfig} with
+   *     `mobileLinksConfig: { domain: 'HOSTING_DOMAIN' }`).
    *     The Android package name and iOS bundle ID are respected only if they
    *     are configured in the same Firebase Auth project.
    * @returns A promise that resolves with the generated link.
