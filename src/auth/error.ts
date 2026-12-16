@@ -95,6 +95,7 @@ export const AuthErrorCode = {
   MAXIMUM_USER_COUNT_EXCEEDED: 'maximum-user-count-exceeded',
   MISSING_UID: 'missing-uid',
   OPERATION_NOT_ALLOWED: 'operation-not-allowed',
+  PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'password-does-not-meet-requirements',
   PHONE_NUMBER_ALREADY_EXISTS: 'phone-number-already-exists',
   PROJECT_NOT_FOUND: 'project-not-found',
   INSUFFICIENT_PERMISSION: 'insufficient-permission',
@@ -104,6 +105,7 @@ export const AuthErrorCode = {
   SESSION_COOKIE_EXPIRED: 'session-cookie-expired',
   SESSION_COOKIE_REVOKED: 'session-cookie-revoked',
   TENANT_NOT_FOUND: 'tenant-not-found',
+  TOO_MANY_REQUESTS: 'too-many-requests',
   UID_ALREADY_EXISTS: 'uid-already-exists',
   UNAUTHORIZED_DOMAIN: 'unauthorized-continue-uri',
   UNSUPPORTED_FIRST_FACTOR: 'unsupported-first-factor',
@@ -423,6 +425,10 @@ export const authClientErrorCode: { readonly [K in keyof typeof AuthErrorCode]: 
     message: 'The given sign-in provider is disabled for this Firebase project. Enable it in the ' +
       'Firebase console, under the sign-in method tab of the Auth section.',
   },
+  PASSWORD_DOES_NOT_MEET_REQUIREMENTS: {
+    code: AuthErrorCode.PASSWORD_DOES_NOT_MEET_REQUIREMENTS,
+    message: 'The password does not meet the requirements.',
+  },
   PHONE_NUMBER_ALREADY_EXISTS: {
     code: AuthErrorCode.PHONE_NUMBER_ALREADY_EXISTS,
     message: 'The user with the provided phone number already exists.',
@@ -458,6 +464,10 @@ export const authClientErrorCode: { readonly [K in keyof typeof AuthErrorCode]: 
   TENANT_NOT_FOUND: {
     code: AuthErrorCode.TENANT_NOT_FOUND,
     message: 'There is no tenant corresponding to the provided identifier.',
+  },
+  TOO_MANY_REQUESTS: {
+    code: AuthErrorCode.TOO_MANY_REQUESTS,
+    message: 'The request was rate limited due to too many attempts. Try again later.',
   },
   UID_ALREADY_EXISTS: {
     code: AuthErrorCode.UID_ALREADY_EXISTS,
@@ -605,6 +615,8 @@ const AUTH_SERVER_TO_CLIENT_CODE: Record<string, keyof typeof AuthErrorCode> = {
   MISSING_USER_ACCOUNT: 'MISSING_UID',
   // Password auth disabled in console.
   OPERATION_NOT_ALLOWED: 'OPERATION_NOT_ALLOWED',
+  // Password does not meet the configured policy requirements.
+  PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'PASSWORD_DOES_NOT_MEET_REQUIREMENTS',
   // Provided credential has insufficient permissions.
   PERMISSION_DENIED: 'INSUFFICIENT_PERMISSION',
   // Phone number already exists.
@@ -613,6 +625,8 @@ const AUTH_SERVER_TO_CLIENT_CODE: Record<string, keyof typeof AuthErrorCode> = {
   PROJECT_NOT_FOUND: 'PROJECT_NOT_FOUND',
   // In multi-tenancy context: project creation quota exceeded.
   QUOTA_EXCEEDED: 'QUOTA_EXCEEDED',
+  // Password reset emails exceeded their limits.
+  RESET_PASSWORD_EXCEED_LIMIT: 'TOO_MANY_REQUESTS',
   // Currently only 5 second factors can be set on the same user.
   SECOND_FACTOR_LIMIT_EXCEEDED: 'SECOND_FACTOR_LIMIT_EXCEEDED',
   // Tenant not found.
@@ -621,6 +635,8 @@ const AUTH_SERVER_TO_CLIENT_CODE: Record<string, keyof typeof AuthErrorCode> = {
   TENANT_ID_MISMATCH: 'MISMATCHING_TENANT_ID',
   // Token expired error.
   TOKEN_EXPIRED: 'ID_TOKEN_EXPIRED',
+  // Request was rate limited due to too many attempts.
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'TOO_MANY_REQUESTS',
   // Continue URL provided in ActionCodeSettings has a domain that is not whitelisted.
   UNAUTHORIZED_DOMAIN: 'UNAUTHORIZED_DOMAIN',
   // A multi-factor user requires a supported first factor.

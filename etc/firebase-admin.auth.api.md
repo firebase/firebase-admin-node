@@ -130,6 +130,7 @@ export const AuthErrorCode: {
     readonly MAXIMUM_USER_COUNT_EXCEEDED: "maximum-user-count-exceeded";
     readonly MISSING_UID: "missing-uid";
     readonly OPERATION_NOT_ALLOWED: "operation-not-allowed";
+    readonly PASSWORD_DOES_NOT_MEET_REQUIREMENTS: "password-does-not-meet-requirements";
     readonly PHONE_NUMBER_ALREADY_EXISTS: "phone-number-already-exists";
     readonly PROJECT_NOT_FOUND: "project-not-found";
     readonly INSUFFICIENT_PERMISSION: "insufficient-permission";
@@ -139,6 +140,7 @@ export const AuthErrorCode: {
     readonly SESSION_COOKIE_EXPIRED: "session-cookie-expired";
     readonly SESSION_COOKIE_REVOKED: "session-cookie-revoked";
     readonly TENANT_NOT_FOUND: "tenant-not-found";
+    readonly TOO_MANY_REQUESTS: "too-many-requests";
     readonly UID_ALREADY_EXISTS: "uid-already-exists";
     readonly UNAUTHORIZED_DOMAIN: "unauthorized-continue-uri";
     readonly UNSUPPORTED_FIRST_FACTOR: "unsupported-first-factor";
