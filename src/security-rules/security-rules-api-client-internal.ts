@@ -173,7 +173,9 @@ export class SecurityRulesApiClient {
   }
 
   public getRelease(name: string): Promise<Release> {
-    return this.getResource<Release>(`releases/${name}`);
+    return Promise.resolve()
+      .then(() => this.validateReleaseName(name))
+      .then(() => this.getResource<Release>(`releases/${name}`));
   }
 
   public updateOrCreateRelease(name: string, rulesetName: string): Promise<Release> {
@@ -187,7 +189,9 @@ export class SecurityRulesApiClient {
   }
 
   public updateRelease(name: string, rulesetName: string): Promise<Release> {
-    return this.getUrl()
+    return Promise.resolve()
+      .then(() => this.validateReleaseName(name))
+      .then(() => this.getUrl())
       .then((url) => {
         return this.getReleaseDescription(name, rulesetName)
           .then((release) => {
@@ -202,7 +206,9 @@ export class SecurityRulesApiClient {
   }
 
   public createRelease(name: string, rulesetName: string): Promise<Release> {
-    return this.getUrl()
+    return Promise.resolve()
+      .then(() => this.validateReleaseName(name))
+      .then(() => this.getUrl())
       .then((url) => {
         return this.getReleaseDescription(name, rulesetName)
           .then((release) => {
@@ -270,6 +276,25 @@ export class SecurityRulesApiClient {
           rulesetName: `${projectIdPrefix}/${this.getRulesetName(rulesetName)}`,
         };
       });
+  }
+
+  private validateReleaseName(name: string): void {
+    if (!validator.isNonEmptyString(name) ||
+        name.includes('?') ||
+        name.includes('#') ||
+        name.includes('\\')) {
+      throw new FirebaseSecurityRulesError({
+        code: 'invalid-argument',
+        message: 'Release name must be a non-empty valid resource name.'
+      });
+    }
+    const segments = name.split('/');
+    if (segments.some((seg) => !validator.isSafeUrlSegment(seg))) {
+      throw new FirebaseSecurityRulesError({
+        code: 'invalid-argument',
+        message: 'Release name contains invalid path segments.'
+      });
+    }
   }
 
   private getRulesetName(name: string): string {

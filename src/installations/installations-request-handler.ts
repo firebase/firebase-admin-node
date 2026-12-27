@@ -71,7 +71,13 @@ export class FirebaseInstallationsRequestHandler {
         'Installation ID must be a non-empty string.',
       ));
     }
-    return this.invokeRequestHandler(new ApiSettings(fid, 'DELETE'));
+    if (!validator.isSafeUrlSegment(fid)) {
+      return Promise.reject(new FirebaseInstallationsError(
+        installationsClientErrorCode.INVALID_INSTALLATION_ID,
+        'Installation ID contains invalid characters.',
+      ));
+    }
+    return this.invokeRequestHandler(new ApiSettings(encodeURIComponent(fid), 'DELETE'));
   }
 
   /**

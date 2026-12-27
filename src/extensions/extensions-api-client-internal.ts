@@ -74,9 +74,15 @@ export class ExtensionsApiClient {
   }
 
   private getRuntimeDataUri(projectId: string, instanceId: string): string {
+    if (!validator.isSafeUrlSegment(projectId) || !validator.isSafeUrlSegment(instanceId)) {
+      throw new FirebaseExtensionsError({
+        code: 'invalid-argument',
+        message: 'Project ID and instance ID must be valid single URL path segments.',
+      });
+    }
     return `${
       this.getExtensionsApiUri()
-    }/${EXTENSIONS_API_VERSION}/projects/${projectId}/instances/${instanceId}/runtimeData`;
+    }/${EXTENSIONS_API_VERSION}/projects/${encodeURIComponent(projectId)}/instances/${encodeURIComponent(instanceId)}/runtimeData`;
   }
 
   private toFirebaseError(err: RequestResponseError): FirebaseError {
