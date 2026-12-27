@@ -189,9 +189,10 @@ export class SecurityRulesApiClient {
   }
 
   public updateRelease(name: string, rulesetName: string): Promise<Release> {
-    return this.getUrl()
+    return Promise.resolve()
+      .then(() => this.validateReleaseName(name))
+      .then(() => this.getUrl())
       .then((url) => {
-        this.validateReleaseName(name);
         return this.getReleaseDescription(name, rulesetName)
           .then((release) => {
             const request: HttpRequestConfig = {
@@ -205,9 +206,10 @@ export class SecurityRulesApiClient {
   }
 
   public createRelease(name: string, rulesetName: string): Promise<Release> {
-    return this.getUrl()
+    return Promise.resolve()
+      .then(() => this.validateReleaseName(name))
+      .then(() => this.getUrl())
       .then((url) => {
-        this.validateReleaseName(name);
         return this.getReleaseDescription(name, rulesetName)
           .then((release) => {
             const request: HttpRequestConfig = {
