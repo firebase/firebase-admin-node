@@ -198,11 +198,18 @@ export class MachineLearningApiClient {
       });
       return Promise.reject(err);
     }
+    if (!/^[a-zA-Z0-9._~-]+$/.test(modelId) || modelId === '.' || modelId === '..') {
+      const err = new FirebaseMachineLearningError({
+        code: 'invalid-argument',
+        message: 'Model ID contains invalid characters.',
+      });
+      return Promise.reject(err);
+    }
     return this.getProjectUrl()
       .then((url) => {
         const request: HttpRequestConfig = {
           method: 'PATCH',
-          url: `${url}/models/${modelId}?updateMask=${updateMask.join()}`,
+          url: `${url}/models/${encodeURIComponent(modelId)}?updateMask=${updateMask.join()}`,
           data: model,
         };
         return this.sendRequest<OperationResponse>(request);
@@ -222,6 +229,14 @@ export class MachineLearningApiClient {
   public getOperation(operationName: string): Promise<OperationResponse> {
     return Promise.resolve()
       .then(() => {
+        if (!validator.isNonEmptyString(operationName) ||
+            !/^projects\/[a-zA-Z0-9._~-]+\/operations\/[a-zA-Z0-9._~-]+$/.test(operationName) ||
+            operationName.split('/').some((seg) => seg === '.' || seg === '..')) {
+          throw new FirebaseMachineLearningError({
+            code: 'invalid-argument',
+            message: 'Operation name must be of the form projects/<project>/operations/<id>.',
+          });
+        }
         return this.getResourceWithFullName<OperationResponse>(operationName);
       });
   }
