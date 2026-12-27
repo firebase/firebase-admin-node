@@ -74,9 +74,7 @@ export class ExtensionsApiClient {
   }
 
   private getRuntimeDataUri(projectId: string, instanceId: string): string {
-    const isSafeSegment = (s: string): boolean =>
-      typeof s === 'string' && /^[a-zA-Z0-9._~-]+$/.test(s) && s !== '.' && s !== '..';
-    if (!isSafeSegment(projectId) || !isSafeSegment(instanceId)) {
+    if (!validator.isSafeUrlSegment(projectId) || !validator.isSafeUrlSegment(instanceId)) {
       throw new FirebaseExtensionsError({
         code: 'invalid-argument',
         message: 'Project ID and instance ID must be valid single URL path segments.',

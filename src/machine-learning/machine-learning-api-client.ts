@@ -198,7 +198,7 @@ export class MachineLearningApiClient {
       });
       return Promise.reject(err);
     }
-    if (!/^[a-zA-Z0-9._~-]+$/.test(modelId) || modelId === '.' || modelId === '..') {
+    if (!validator.isSafeUrlSegment(modelId)) {
       const err = new FirebaseMachineLearningError({
         code: 'invalid-argument',
         message: 'Model ID contains invalid characters.',
@@ -229,9 +229,12 @@ export class MachineLearningApiClient {
   public getOperation(operationName: string): Promise<OperationResponse> {
     return Promise.resolve()
       .then(() => {
-        if (!validator.isNonEmptyString(operationName) ||
-            !/^projects\/[a-zA-Z0-9._~-]+\/operations\/[a-zA-Z0-9._~-]+$/.test(operationName) ||
-            operationName.split('/').some((seg) => seg === '.' || seg === '..')) {
+        const parts = typeof operationName === 'string' ? operationName.split('/') : [];
+        if (parts.length !== 4 ||
+            parts[0] !== 'projects' ||
+            parts[2] !== 'operations' ||
+            !validator.isSafeUrlSegment(parts[1]) ||
+            !validator.isSafeUrlSegment(parts[3])) {
           throw new FirebaseMachineLearningError({
             code: 'invalid-argument',
             message: 'Operation name must be of the form projects/<project>/operations/<id>.',
@@ -483,10 +486,10 @@ export class MachineLearningApiClient {
       });
     }
 
-    if (modelId.indexOf('/') !== -1) {
+    if (!validator.isSafeUrlSegment(modelId)) {
       throw new FirebaseMachineLearningError({
         code: 'invalid-argument',
-        message: 'Model ID must not contain any "/" characters.'
+        message: 'Model ID contains invalid characters.'
       });
     }
 

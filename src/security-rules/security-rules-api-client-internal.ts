@@ -207,6 +207,7 @@ export class SecurityRulesApiClient {
   public createRelease(name: string, rulesetName: string): Promise<Release> {
     return this.getUrl()
       .then((url) => {
+        this.validateReleaseName(name);
         return this.getReleaseDescription(name, rulesetName)
           .then((release) => {
             const request: HttpRequestConfig = {
@@ -286,7 +287,7 @@ export class SecurityRulesApiClient {
       });
     }
     const segments = name.split('/');
-    if (segments.some((seg) => seg === '' || seg === '.' || seg === '..' || !/^[a-zA-Z0-9._~-]+$/.test(seg))) {
+    if (segments.some((seg) => !validator.isSafeUrlSegment(seg))) {
       throw new FirebaseSecurityRulesError({
         code: 'invalid-argument',
         message: 'Release name contains invalid path segments.'

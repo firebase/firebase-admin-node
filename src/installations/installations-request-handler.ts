@@ -71,7 +71,7 @@ export class FirebaseInstallationsRequestHandler {
         'Installation ID must be a non-empty string.',
       ));
     }
-    if (!/^[a-zA-Z0-9._~-]+$/.test(fid) || fid === '.' || fid === '..') {
+    if (!validator.isSafeUrlSegment(fid)) {
       return Promise.reject(new FirebaseInstallationsError(
         installationsClientErrorCode.INVALID_INSTALLATION_ID,
         'Installation ID contains invalid characters.',
