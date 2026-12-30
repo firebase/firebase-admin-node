@@ -68,9 +68,7 @@ export interface NamedCondition {
 
   /**
    * The logic of this condition.
-   * See the documentation on
-   * {@link https://firebase.google.com/docs/remote-config/condition-reference | condition expressions}
-   * for the expected syntax of this field.
+   * See {@link OneOfCondition} for the supported condition types.
    */
   condition: OneOfCondition;
 }
