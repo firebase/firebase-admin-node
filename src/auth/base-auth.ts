@@ -460,6 +460,10 @@ export abstract class BaseAuth {
   /**
    * Deletes the users specified by the given uids.
    *
+   * Batch deletion does not trigger `onDelete()` handlers in Cloud Functions
+   * for Firebase. If your application relies on these handlers, call
+   * `deleteUser()` separately for each user.
+   *
    * Deleting a non-existing user won't generate an error (i.e. this method
    * is idempotent.) Non-existing users are considered to be successfully
    * deleted, and are therefore counted in the
