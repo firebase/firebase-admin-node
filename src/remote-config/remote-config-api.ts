@@ -275,8 +275,8 @@ export enum CustomSignalOperator {
   STRING_EXACTLY_MATCHES = 'STRING_EXACTLY_MATCHES',
 
   /**
-   * The target regular expression matches at least one of the actual values.
-   * The regex conforms to RE2 format. See https://github.com/google/re2/wiki/Syntax
+   * Matches if at least one of the target regular expressions matches the actual value.
+   * The regex is evaluated as a JavaScript `RegExp`, which does not support all RE2 syntax, for example `(?i)`.
    */
   STRING_CONTAINS_REGEX = 'STRING_CONTAINS_REGEX',
 
