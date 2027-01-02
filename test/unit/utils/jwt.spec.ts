@@ -17,6 +17,7 @@
 'use strict';
 
 // Use untyped import syntax for Node built-ins
+import childProcess = require('child_process');
 import http = require('http');
 import https = require('https');
 
@@ -645,6 +646,13 @@ describe('UrlKeyFetcher', () => {
 });
 
 describe('JwksFetcher', () => {
+  it('should load its dependencies where require() of ES modules is disabled', () => {
+    // Some serverless platforms start Node.js with this flag, and Node.js older than 22.12 behaves the same way.
+    const result = childProcess.spawnSync(
+      process.execPath, ['--no-experimental-require-module', '-e', 'require("jwks-rsa")'], { encoding: 'utf8' });
+    expect(result.status, result.stderr).to.equal(0);
+  });
+
   let keyFetcher: JwksFetcher;
   let clock: sinon.SinonFakeTimers | undefined;
   let httpsSpy: sinon.SinonSpy;
